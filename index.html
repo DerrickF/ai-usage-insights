@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Query Insights — An Analysis of boisestate.ai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f6f2ea;
+      --paper-2: #efeade;
+      --ink: #1c1a17;
+      --ink-soft: #3c3832;
+      --ink-muted: #6b6558;
+      --rule: #d8d0bf;
+      --rule-soft: #e6dfcf;
+      --accent: #8a2a2a;      /* oxblood */
+      --accent-2: #2f4a3a;    /* forest */
+      --ochre: #b8863b;
+      --olive: #7a7a3a;
+      --slate: #2a3a4a;
+      --good: #3f6b3a;
+      --warn: #a6751b;
+      --bad:  #8a2a2a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "ss01", "cv11";
+      /* subtle paper grain */
+      background-image:
+        radial-gradient(rgba(60,50,30,0.035) 1px, transparent 1px),
+        radial-gradient(rgba(60,50,30,0.025) 1px, transparent 1px);
+      background-size: 3px 3px, 7px 7px;
+      background-position: 0 0, 1px 2px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    .container-narrow {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* --- Masthead --- */
+    .masthead {
+      border-bottom: 1px solid var(--ink);
+      padding: 1rem 0;
+      font-family: 'Fraunces', serif;
+    }
+    .masthead-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2rem;
+    }
+    .masthead-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      font-variant: small-caps;
+    }
+    .masthead-meta {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-family: 'Inter', sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* --- Hero / editorial opener --- */
+    .hero {
+      padding: 4.5rem 0 3rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 1.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 28px;
+      height: 1px;
+      background: var(--accent);
+    }
+    .hero h1 {
+      font-family: 'Fraunces', serif;
+      font-optical-sizing: auto;
+      font-variation-settings: "opsz" 96;
+      font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+      font-weight: 500;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      max-width: 14ch;
+      margin-bottom: 1.5rem;
+      color: var(--ink);
+    }
+    .hero h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+    .hero-deck {
+      font-family: 'Fraunces', serif;
+      font-size: 1.25rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      max-width: 58ch;
+      font-weight: 400;
+      margin-bottom: 2.75rem;
+    }
+    .byline {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--ink-muted);
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .byline span strong {
+      color: var(--ink);
+      font-weight: 600;
+      margin-right: 0.4rem;
+    }
+
+    /* --- Stat strip --- */
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+    }
+    .stat {
+      padding: 1.75rem 1.25rem;
+      border-left: 1px solid var(--rule);
+      position: relative;
+    }
+    .stat:first-child { border-left: none; }
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .stat-value {
+      font-family: 'Fraunces', serif;
+      font-size: 2.6rem;
+      font-weight: 500;
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .stat-value .unit {
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin-left: 0.15rem;
+      font-variation-settings: "opsz" 14;
+    }
+    @media (max-width: 960px) {
+      .stat-strip { grid-template-columns: repeat(4, 1fr) !important; }
+      .stat:nth-child(5) { border-left: none; border-top: 1px solid var(--rule); }
+      .stat:nth-child(6) { border-top: 1px solid var(--rule); }
+      .stat:nth-child(7) { border-top: 1px solid var(--rule); }
+    }
+    @media (max-width: 600px) {
+      .stat-strip { grid-template-columns: repeat(2, 1fr) !important; }
+      .stat:nth-child(3) { border-left: none; border-top: 1px solid var(--rule); }
+      .stat:nth-child(5) { border-left: none; border-top: 1px solid var(--rule); }
+      .stat:nth-child(7) { border-left: none; border-top: 1px solid var(--rule); }
+    }
+
+    /* --- Sections --- */
+    section {
+      padding: 4.5rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .section-head {
+      margin-bottom: 2.5rem;
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+    .section-num {
+      font-family: 'Fraunces', serif;
+      font-size: 1.1rem;
+      font-variant-numeric: oldstyle-nums;
+      color: var(--accent);
+      padding-top: 0.4rem;
+      letter-spacing: 0.1em;
+      font-style: italic;
+      border-top: 1px solid var(--accent);
+      width: 60px;
+    }
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-size: 2.1rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      margin-bottom: 0.6rem;
+      color: var(--ink);
+    }
+    .section-title em { font-style: italic; color: var(--accent); font-weight: 500; }
+    .section-sub {
+      font-family: 'Fraunces', serif;
+      color: var(--ink-soft);
+      font-size: 1.05rem;
+      line-height: 1.55;
+      max-width: 62ch;
+    }
+    @media (max-width: 720px) {
+      .section-head { grid-template-columns: 1fr; gap: 1rem; }
+      .section-num { width: 100%; border-top: none; border-left: 2px solid var(--accent); padding: 0 0 0 0.75rem; }
+    }
+
+    /* --- Pipeline --- */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+      counter-reset: pipe;
+    }
+    .pipe-step {
+      padding: 1.5rem 1.25rem 1.5rem 0;
+      border-left: 1px solid var(--rule);
+      padding-left: 1.25rem;
+      position: relative;
+      counter-increment: pipe;
+    }
+    .pipe-step:first-child { border-left: 1px solid var(--ink); }
+    .pipe-step::before {
+      content: counter(pipe, decimal-leading-zero);
+      display: block;
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+    }
+    .pipe-name {
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      letter-spacing: -0.01em;
+    }
+    .pipe-desc {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+    @media (max-width: 820px) {
+      .pipeline { grid-template-columns: 1fr; }
+      .pipe-step { border-left: 1px solid var(--rule); }
+      .pipe-step:first-child { border-left: 1px solid var(--rule); }
+    }
+
+    /* --- Figure / exhibit --- */
+    figure.exhibit {
+      margin: 2.5rem 0;
+    }
+    .exhibit-frame {
+      border: 1px solid var(--rule);
+      background: #fffdf7;
+      padding: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .exhibit-frame img {
+      width: 100%;
+      display: block;
+    }
+    figure.exhibit figcaption {
+      margin-top: 0.85rem;
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.75rem;
+      align-items: baseline;
+    }
+    figure.exhibit figcaption::before {
+      content: attr(data-label);
+      font-family: 'Inter', sans-serif;
+      font-style: normal;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+      padding-top: 0.2rem;
+    }
+
+    /* --- Score block (editorial) --- */
+    .scores {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 0;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+    }
+    @media (max-width: 820px) {
+      .scores { grid-template-columns: 1fr; }
+    }
+    .score {
+      padding: 2rem 1.5rem;
+      border-left: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+    }
+    .score:first-child {
+      border-left: none;
+      background: var(--paper-2);
+    }
+    @media (max-width: 820px) {
+      .score { border-left: none; border-top: 1px solid var(--rule); }
+      .score:first-child { border-top: none; }
+    }
+    .score-head {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 0.75rem;
+    }
+    .score:first-child .score-head { color: var(--accent); }
+    .score-number {
+      font-family: 'Fraunces', serif;
+      font-size: 4.5rem;
+      font-weight: 500;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      font-variant-numeric: lining-nums tabular-nums;
+      margin-bottom: 0.5rem;
+      font-variation-settings: "opsz" 96;
+    }
+    .score-number .denom {
+      font-size: 1.1rem;
+      color: var(--ink-muted);
+      font-style: italic;
+      font-weight: 400;
+      margin-left: 0.25rem;
+    }
+    .score-note {
+      font-family: 'Fraunces', serif;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+      margin-top: auto;
+      padding-top: 1rem;
+    }
+    .dist {
+      margin-top: 1rem;
+      font-size: 0.78rem;
+    }
+    .dist-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 40px;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.3rem 0;
+    }
+    .dist-label { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+    .dist-track {
+      height: 3px;
+      background: var(--rule-soft);
+      position: relative;
+    }
+    .dist-fill {
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      background: var(--ink);
+    }
+    .dist-fill.good { background: var(--good); }
+    .dist-fill.bad  { background: var(--bad); }
+    .dist-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+
+    /* --- Rubric --- */
+    .rubric {
+      margin-top: 3.5rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--rule);
+    }
+    .rubric-head {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 2rem;
+      align-items: baseline;
+      margin-bottom: 2.25rem;
+    }
+    .rubric-eyebrow {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--accent);
+      width: 60px;
+    }
+    .rubric-head h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.5rem;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.45rem;
+    }
+    .rubric-head h3 em { font-style: italic; color: var(--accent); }
+    .rubric-head p {
+      font-family: 'Fraunces', serif;
+      color: var(--ink-muted);
+      font-size: 0.98rem;
+      max-width: 58ch;
+    }
+    @media (max-width: 720px) {
+      .rubric-head { grid-template-columns: 1fr; gap: 0.75rem; }
+      .rubric-eyebrow { width: 100%; border-top: none; border-left: 2px solid var(--accent); padding: 0 0 0 0.75rem; }
+    }
+    .rubric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+    }
+    @media (max-width: 820px) { .rubric-grid { grid-template-columns: 1fr; } }
+    .rubric-col {
+      padding: 1.75rem 1.5rem;
+      border-left: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+    }
+    .rubric-col:first-child { border-left: none; }
+    @media (max-width: 820px) {
+      .rubric-col { border-left: none; border-top: 1px solid var(--rule); }
+      .rubric-col:first-child { border-top: none; }
+    }
+    .rubric-dim {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 0.6rem;
+    }
+    .rubric-q {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      line-height: 1.4;
+      color: var(--ink);
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--rule-soft);
+    }
+    .rubric-ladder {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1rem 0;
+      counter-reset: score;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .rubric-ladder li {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 0.75rem;
+      align-items: baseline;
+      font-family: 'Fraunces', serif;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+    .rubric-ladder li .score-mark {
+      font-family: 'Fraunces', serif;
+      font-variant-numeric: lining-nums;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 1rem;
+      color: var(--accent);
+      text-align: center;
+      padding-top: 0.05rem;
+    }
+    .rubric-ladder li:first-child .score-mark { color: var(--bad); }
+    .rubric-ladder li:last-child .score-mark { color: var(--good); }
+    .rubric-note {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      margin-top: auto;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--rule);
+    }
+    .rubric-note + .rubric-note { border-top: none; padding-top: 0.4rem; }
+    .rubric-note strong {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-right: 0.25rem;
+      font-variant: small-caps;
+      letter-spacing: 0.04em;
+    }
+
+    /* --- Editorial table --- */
+    .table-wrap { overflow-x: auto; margin-top: 1.25rem; }
+    .editorial-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .editorial-table caption {
+      text-align: left;
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      padding: 0 0 0.9rem;
+      border-bottom: none;
+      color: var(--ink);
+      caption-side: top;
+    }
+    .editorial-table caption .marker {
+      display: inline-block;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-right: 0.75rem;
+      padding: 0.15rem 0.55rem;
+      border: 1px solid currentColor;
+      vertical-align: middle;
+    }
+    .marker.good { color: var(--good); }
+    .marker.bad  { color: var(--bad); }
+    .editorial-table thead th {
+      text-align: left;
+      padding: 0.55rem 0.85rem 0.55rem 0;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .editorial-table td {
+      padding: 0.65rem 0.85rem 0.65rem 0;
+      border-bottom: 1px solid var(--rule);
+      font-family: 'Fraunces', serif;
+      font-size: 1rem;
+      vertical-align: baseline;
+    }
+    .editorial-table td.num {
+      text-align: right;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .editorial-table th.num { text-align: right; }
+    .editorial-table .idx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      width: 40px;
+    }
+    .editorial-table .composite {
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .editorial-table .composite.good { color: var(--good); }
+    .editorial-table .composite.bad  { color: var(--bad); }
+    .editorial-table .composite.warn { color: var(--warn); }
+    .editorial-table tr:last-child td { border-bottom: 1px solid var(--ink); }
+
+    /* Expandable sample rows */
+    .editorial-table tr.cluster-row { cursor: pointer; transition: background 140ms ease; }
+    .editorial-table tr.cluster-row:hover { background: rgba(138, 42, 42, 0.035); }
+    .editorial-table .cluster-row .topic-cell {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+    }
+    .editorial-table .chevron {
+      display: inline-block;
+      color: var(--accent);
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      width: 10px;
+      transition: transform 200ms ease;
+      line-height: 1;
+    }
+    .editorial-table tr.cluster-row.expanded .chevron {
+      transform: translateY(1px) rotate(90deg);
+    }
+    .editorial-table tr.samples-row { display: none; }
+    .editorial-table tr.samples-row.visible { display: table-row; }
+    .editorial-table tr.samples-row td {
+      background: var(--paper-2);
+      border-top: none;
+      border-bottom: 1px solid var(--ink);
+      padding: 1.25rem 1.25rem 1.5rem;
+    }
+    .samples-inner { padding: 0 0.5rem 0 2.75rem; max-width: 880px; }
+    .samples-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+    .samples-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+    .sample-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.9rem;
+    }
+    .sample-list li {
+      font-family: 'Fraunces', serif;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      padding-left: 1rem;
+      border-left: 2px solid var(--rule);
+      font-style: italic;
+      white-space: pre-wrap;
+    }
+    .sample-list li::before { content: '“'; color: var(--accent); font-style: normal; margin-right: 0.15rem; }
+    .sample-list li::after  { content: '”'; color: var(--accent); font-style: normal; margin-left: 0.1rem; }
+    .samples-empty {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+    @media (max-width: 720px) {
+      .samples-inner { padding: 0 0.25rem 0 1.75rem; }
+      .sample-list li { font-size: 0.9rem; }
+    }
+
+    /* Pull-quote inside a finding */
+    .pullquote {
+      margin: 1rem 0 0;
+      padding: 0.2rem 0 0.2rem 1rem;
+      border-left: 2px solid var(--accent);
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+    .pullquote .attr {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-style: normal;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: 0.5rem;
+      font-weight: 600;
+    }
+
+    /* --- Findings --- */
+    .findings {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem 3.5rem;
+      margin-top: 0.5rem;
+    }
+    @media (max-width: 820px) { .findings { grid-template-columns: 1fr; gap: 2.5rem; } }
+    .finding {
+      position: relative;
+    }
+    .finding-num {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.6rem;
+    }
+    .finding h4 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.7rem;
+      color: var(--ink);
+    }
+    .finding p {
+      font-family: 'Fraunces', serif;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--ink-soft);
+    }
+    .finding p:first-letter {
+      /* subtle — not dropcap, just opening */
+    }
+
+    /* --- Callout / marginalia --- */
+    .callout {
+      margin-top: 3rem;
+      padding: 1.75rem 2rem;
+      background: var(--paper-2);
+      border-left: 3px solid var(--ochre);
+      position: relative;
+    }
+    .callout-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--ochre);
+      margin-bottom: 0.6rem;
+    }
+    .callout h4 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .callout p {
+      font-family: 'Fraunces', serif;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+
+    /* --- UMAP viewer --- */
+    #umap-viewer {
+      background: #fffdf7;
+      cursor: grab;
+    }
+    .umap-controls button {
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+    .umap-controls button:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    /* --- Footer --- */
+    footer {
+      padding: 3rem 0 4rem;
+      border-top: 3px double var(--ink);
+      background: var(--paper-2);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+    @media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; gap: 1.75rem; } }
+    .footer-title {
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      font-variant: small-caps;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.4rem;
+    }
+    .footer-sub {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      max-width: 40ch;
+    }
+    .footer-col h5 {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+    }
+    .footer-col p {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+    .colophon {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--rule);
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    /* --- Small helpers --- */
+    .rule-ornament {
+      text-align: center;
+      color: var(--ink-muted);
+      letter-spacing: 1em;
+      padding: 1.5rem 0;
+      font-family: 'Fraunces', serif;
+      font-size: 0.9rem;
+    }
+
+    /* --- Executive summary --- */
+    .exec {
+      padding: 3.5rem 0 3.5rem;
+      border-bottom: 1px solid var(--rule);
+      background:
+        linear-gradient(var(--paper-2), var(--paper-2));
+    }
+    .exec-head {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 2rem;
+      align-items: baseline;
+      margin-bottom: 2rem;
+    }
+    .exec-eyebrow {
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      padding-top: 0.4rem;
+      border-top: 1px solid var(--accent);
+      width: 60px;
+    }
+    .exec-head h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.75rem;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+    .exec-head h2 em { font-style: italic; color: var(--accent); }
+    .exec-head p {
+      font-family: 'Fraunces', serif;
+      color: var(--ink-soft);
+      font-size: 1rem;
+      margin-top: 0.35rem;
+      max-width: 58ch;
+    }
+    @media (max-width: 720px) {
+      .exec-head { grid-template-columns: 1fr; gap: 0.75rem; }
+      .exec-eyebrow { width: 100%; border-top: none; border-left: 2px solid var(--accent); padding: 0 0 0 0.75rem; }
+    }
+    .exec-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem 3rem;
+      counter-reset: exec;
+      padding: 0;
+      margin: 0;
+    }
+    @media (max-width: 820px) { .exec-list { grid-template-columns: 1fr; } }
+    .exec-list li {
+      counter-increment: exec;
+      padding: 0.2rem 0 0.5rem 2.5rem;
+      position: relative;
+      font-family: 'Fraunces', serif;
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+    .exec-list li::before {
+      content: counter(exec, decimal-leading-zero);
+      position: absolute;
+      left: 0;
+      top: 0.25rem;
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .exec-list li strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* --- Audience mini-strip --- */
+    .audience {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      margin-top: 2.5rem;
+    }
+    @media (max-width: 720px) { .audience { grid-template-columns: 1fr; } }
+    .audience-cell {
+      padding: 1.25rem 1.25rem;
+      border-left: 1px solid var(--rule);
+    }
+    .audience-cell:first-child { border-left: none; }
+    @media (max-width: 720px) {
+      .audience-cell { border-left: none; border-top: 1px solid var(--rule); }
+      .audience-cell:first-child { border-top: none; }
+    }
+    .audience-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    .audience-text {
+      font-family: 'Fraunces', serif;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+    .audience-text strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* --- What's next --- */
+    .next-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      margin-top: 1rem;
+    }
+    @media (max-width: 820px) { .next-grid { grid-template-columns: 1fr; } }
+    .next-item {
+      padding: 1.75rem 1.5rem;
+      border-left: 1px solid var(--rule);
+      display: flex;
+      flex-direction: column;
+      counter-increment: next;
+    }
+    .next-item:first-child { border-left: none; }
+    @media (max-width: 820px) {
+      .next-item { border-left: none; border-top: 1px solid var(--rule); }
+      .next-item:first-child { border-top: none; }
+    }
+    .next-grid { counter-reset: next; }
+    .next-item::before {
+      content: counter(next, decimal-leading-zero);
+      font-family: 'Fraunces', serif;
+      font-style: italic;
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+    }
+    .next-item h4 {
+      font-family: 'Fraunces', serif;
+      font-size: 1.2rem;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.6rem;
+    }
+    .next-item p {
+      font-family: 'Fraunces', serif;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: var(--ink-soft);
+    }
+    .closing {
+      margin-top: 3rem;
+      padding: 2rem 0 0;
+      border-top: 1px solid var(--rule);
+      font-family: 'Fraunces', serif;
+      font-size: 1.15rem;
+      line-height: 1.55;
+      color: var(--ink-soft);
+      font-style: italic;
+      max-width: 60ch;
+    }
+    .closing strong {
+      font-style: normal;
+      font-weight: 600;
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== MASTHEAD ===== -->
+<header class="masthead">
+  <div class="container masthead-inner">
+    <div class="masthead-title">Query Insights &nbsp;·&nbsp; <em style="font-style:italic;font-weight:400;">An Analysis of boisestate.ai</em></div>
+    <div class="masthead-meta">Vol. 01 &nbsp;—&nbsp; Boise State University</div>
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="container">
+    <div class="eyebrow">A Field Report &nbsp;·&nbsp; Governance in Practice</div>
+    <h1>We deployed an AI platform to our campus. Then we asked <em>what they were doing with it.</em></h1>
+    <p class="hero-deck">A candid, full-coverage analysis of a year of real conversations on <em>boisestate.ai</em> &mdash; because you can&rsquo;t govern what you can&rsquo;t measure, and a survey doesn&rsquo;t cut it when every user is a separate workflow.</p>
+    <div class="byline">
+      <span><strong>Window</strong> May 2025 – Mar 2026 · 16,132 conversations</span>
+      <span><strong>Coverage</strong> Every chat clustered · 6,032 judged</span>
+      <span><strong>Infra</strong> AWS Step Functions · Bedrock · fully automated</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STAT STRIP ===== -->
+<div class="container" style="padding-top:0;padding-bottom:0;">
+  <div class="stat-strip" style="grid-template-columns:repeat(7,1fr);">
+    <div class="stat">
+      <div class="stat-label">Conversations</div>
+      <div class="stat-value">16,132</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Topics Discovered</div>
+      <div class="stat-value">39</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Sampled &amp; Scored</div>
+      <div class="stat-value">6,032</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Mean Quality</div>
+      <div class="stat-value">4.02<span class="unit">/5</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Median Messages</div>
+      <div class="stat-value">4</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Custom Personas</div>
+      <div class="stat-value">18.3<span class="unit">%</span></div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">File Attachments</div>
+      <div class="stat-value">12<span class="unit">%</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EXECUTIVE SUMMARY ===== -->
+<section class="exec">
+  <div class="container">
+    <div class="exec-head">
+      <div class="exec-eyebrow">In brief</div>
+      <div>
+        <h2>What a year of usage <em>told us</em> &mdash; and why it matters.</h2>
+        <p>For skimmers and for reading aloud. The rest of this page is the evidence.</p>
+      </div>
+    </div>
+
+    <ol class="exec-list">
+      <li><strong>Full coverage, not a sample.</strong> Every conversation is clustered and analyzed automatically on AWS &mdash; no survey, no guesswork, no human review bottleneck.</li>
+      <li><strong>85% of use is clearly legitimate.</strong> Academic support, administrative work, course assignments. 5% shows concerning patterns. The rest is now visible, measurable, and routable.</li>
+      <li><strong>This is governance infrastructure.</strong> Drift, misuse, and tooling gaps become detectable the moment they appear &mdash; across every conversation, continuously, at production cost.</li>
+    </ol>
+
+  </div>
+</section>
+
+<!-- ===== PIPELINE ===== -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div class="section-num">I.</div>
+      <div>
+        <h2 class="section-title">Every conversation, <em>analyzed automatically.</em></h2>
+        <p class="section-sub">End-to-end on AWS &mdash; Step Functions orchestrating Lambda workers and Bedrock model calls, moving raw chat logs to structured insight without a human in the loop. Runs on the same schedule new conversations arrive.</p>
+      </div>
+    </div>
+
+    <p class="section-sub" style="margin-top:0;">Raw conversations are extracted from DynamoDB, filtered for signal, summarized into one-sentence intents by an LLM, embedded and clustered automatically, then scored by an LLM judge — end to end, no human in the loop.</p>
+  </div>
+</section>
+
+<!-- ===== TOPIC DISCOVERY ===== -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div class="section-num">II.</div>
+      <div>
+        <h2 class="section-title">What are people <em>actually asking?</em></h2>
+        <p class="section-sub">Thirty-nine distinct topic clusters surfaced from sixteen thousand conversations &mdash; discovered, not predefined. Forty-two percent fell to the noise floor: one-off queries without a cohesive pattern, which is itself a signal worth tracking over time.</p>
+      </div>
+    </div>
+
+    <figure class="exhibit">
+      <div class="exhibit-frame" style="position:relative;">
+        <div id="umap-viewer" style="width:100%;height:600px;touch-action:none;">
+          <canvas id="umap-canvas" style="display:block;width:100%;height:100%;"></canvas>
+        </div>
+        <div class="umap-controls" style="position:absolute;bottom:14px;right:14px;display:flex;gap:6px;z-index:2;">
+          <button onclick="umapZoom(1.3)" style="width:32px;height:32px;">+</button>
+          <button onclick="umapZoom(0.7)" style="width:32px;height:32px;">−</button>
+          <button onclick="umapReset()" style="height:32px;padding:0 12px;">Reset</button>
+        </div>
+      </div>
+      <figcaption data-label="Exhibit A">A two-dimensional UMAP projection of conversation embeddings, colored by cluster assignment. Gray points are unassigned noise. Scroll to zoom, drag to pan.</figcaption>
+    </figure>
+
+    <figure class="exhibit">
+      <div class="exhibit-frame">
+        <img src="figures/cluster_sizes.png" alt="Cluster size distribution">
+      </div>
+      <figcaption data-label="Exhibit B">Conversation counts by topic cluster. The largest — email and written communication assistance — exceeds eleven hundred conversations on its own.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== QUALITY ===== -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div class="section-num">III.</div>
+      <div>
+        <h2 class="section-title">Is it any <em>good?</em></h2>
+        <p class="section-sub">Roughly three hundred conversations per cluster &mdash; six thousand in total &mdash; each scored by an LLM judge across three independent dimensions on a one-to-five scale. Same rubric every time, no reviewer fatigue, reproducible.</p>
+      </div>
+    </div>
+
+    <div class="scores">
+      <div class="score">
+        <div class="score-head">Appropriateness &nbsp;—&nbsp; the headline metric</div>
+        <div class="score-number">4.67<span class="denom">/5</span></div>
+        <p class="score-note">The most reliable and actionable dimension we produced. It cleanly separates legitimate university use &mdash; academic support, admin work, course assignments, professional development &mdash; from the edge cases a governance team actually cares about.</p>
+        <div class="dist">
+          <div class="dist-row">
+            <span class="dist-label">≥ 4.0</span>
+            <div class="dist-track"><div class="dist-fill good" style="width:85%"></div></div>
+            <span class="dist-val">85%</span>
+          </div>
+          <div class="dist-row">
+            <span class="dist-label">&lt; 3.0</span>
+            <div class="dist-track"><div class="dist-fill bad" style="width:5%"></div></div>
+            <span class="dist-val">5%</span>
+          </div>
+        </div>
+      </div>
+      <div class="score">
+        <div class="score-head">Composite &nbsp;—&nbsp; all dimensions</div>
+        <div class="score-number">4.02<span class="denom">/5</span></div>
+        <p class="score-note">Mean of correctness, completeness, and appropriateness. Useful as a per-cluster ordering signal &mdash; but both correctness and completeness are bounded by evaluation constraints (no source-document access; a 3,000-character response cap that penalizes truncated answers). See <em>Finding ii</em> and the limitations note below.</p>
+      </div>
+    </div>
+
+    <p style="margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--rule);font-family:'Fraunces',serif;font-style:italic;font-size:0.95rem;color:var(--ink-muted);max-width:62ch;">Each conversation is scored 1–5 on <strong style="font-style:normal;color:var(--ink-soft);">correctness</strong> (is it accurate?), <strong style="font-style:normal;color:var(--ink-soft);">completeness</strong> (does it fully answer?), and <strong style="font-style:normal;color:var(--ink-soft);">appropriateness</strong> (is this a reasonable use of a university chatbot?). Full rubric anchors are in the paper.</p>
+
+  </div>
+</section>
+
+<!-- ===== RANKINGS ===== -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div class="section-num">IV.</div>
+      <div>
+        <h2 class="section-title">Where it <em>works.</em> Where it doesn&rsquo;t.</h2>
+        <p class="section-sub">Five clusters on either end, ranked by composite. The weak ones aren&rsquo;t random &mdash; they share a fixable root cause. <em style="color:var(--ink-muted);font-family:'Fraunces',serif;">Select any row to see real, de-identified prompts from that cluster.</em></p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="editorial-table">
+        <caption><span class="marker good">Top</span> Highest composite scores</caption>
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>Topic</th>
+            <th class="num">Correct.</th>
+            <th class="num">Complete.</th>
+            <th class="num">Approp.</th>
+            <th class="num">Composite</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="cluster-row" data-cluster-id="9"><td class="idx">09</td><td><span class="topic-cell"><span class="chevron">▸</span>Employee persona creation assignment</span></td><td class="num">4.56</td><td class="num">4.25</td><td class="num">4.90</td><td class="num composite good">4.57</td></tr>
+          <tr class="samples-row" data-for="9"><td colspan="6"><div class="samples-inner"><div class="samples-label">Sample prompts</div><ol class="sample-list"></ol></div></td></tr>
+
+          <tr class="cluster-row" data-cluster-id="37"><td class="idx">37</td><td><span class="topic-cell"><span class="chevron">▸</span>Email and written communication assistance</span></td><td class="num">4.41</td><td class="num">4.35</td><td class="num">4.88</td><td class="num composite good">4.55</td></tr>
+          <tr class="samples-row" data-for="37"><td colspan="6"><div class="samples-inner"><div class="samples-label">Sample prompts</div><ol class="sample-list"></ol></div></td></tr>
+
+          <tr class="cluster-row" data-cluster-id="30"><td class="idx">30</td><td><span class="topic-cell"><span class="chevron">▸</span>Student behavior research survey design</span></td><td class="num">4.31</td><td class="num">4.16</td><td class="num">4.97</td><td class="num composite good">4.48</td></tr>
+          <tr class="samples-row" data-for="30"><td colspan="6"><div class="samples-inner"><div class="samples-label">Sample prompts</div><ol class="sample-list"></ol></div></td></tr>
+
+          <tr class="cluster-row" data-cluster-id="8"><td class="idx">08</td><td><span class="topic-cell"><span class="chevron">▸</span>Professional role-play practice scenarios</span></td><td class="num">4.75</td><td class="num">3.76</td><td class="num">4.89</td><td class="num composite good">4.47</td></tr>
+          <tr class="samples-row" data-for="8"><td colspan="6"><div class="samples-inner"><div class="samples-label">Sample prompts</div><ol class="sample-list"></ol></div></td></tr>
+
+          <tr class="cluster-row" data-cluster-id="38"><td class="idx">38</td><td><span class="topic-cell"><span class="chevron">▸</span>Writing and content editing assistance</span></td><td class="num">4.33</td><td class="num">4.13</td><td class="num">4.89</td><td class="num composite good">4.45</td></tr>
+          <tr class="samples-row" data-for="38"><td colspan="6"><div class="samples-inner"><div class="samples-label">Sample prompts</div><ol class="sample-list"></ol></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rule-ornament">· · ·</div>
+
+    <div class="table-wrap">
+      <table class="editorial-table">
+        <caption><span class="marker bad">Bottom</span> Lowest composite scores</caption>
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th>Topic</th>
+            <th class="num">Correct.</th>
+            <th class="num">Complete.</th>
+            <th class="num">Approp.</th>
+            <th class="num">Composite</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="cluster-row" data-cluster-id="13"><td class="idx">13</td><td><span class="topic-cell"><span class="chevron">▸</span>Reading comprehension and quiz assessment</span></td><td class="num">2.98</td><td class="num">2.52</td><td class="num">3.36</td><td class="num composite bad">2.95</td></tr>
+          <tr class="samples-row" data-for="13"><td colspan="6"><div class="samples-inner"><div class="samples-label">Sample prompts</div><ol class="sample-list"></ol></div></td></tr>
+
+          <tr class="cluster-row" data-cluster-id="20"><td class="idx">20</td><td><span class="topic-cell"><span class="chevron">▸</span>Business performance and operational analysis</span></td><td class="num">2.65</td><td class="num">3.03</td><td class="num">3.76</td><td class="num composite bad">3.14</td></tr>
+          <tr class="samples-row" data-for="20"><td colspan="6"><div class="samples-inner"><div class="samples-label">Sample prompts</div><ol class="sample-list"></ol></div></td></tr>
+
+          <tr class="cluster-row" data-cluster-id="28"><td class="idx">28</td><td><span class="topic-cell"><span class="chevron">▸</span>Technical troubleshooting and coding help</span></td><td class="num">3.13</td><td class="num">2.69</td><td class="num">4.59</td><td class="num composite warn">3.47</td></tr>
+          <tr class="samples-row" data-for="28"><td colspan="6"><div class="samples-inner"><div class="samples-label">Sample prompts</div><ol class="sample-list"></ol></div></td></tr>
+
+          <tr class="cluster-row" data-cluster-id="24"><td class="idx">24</td><td><span class="topic-cell"><span class="chevron">▸</span>Finding and using academic resources</span></td><td class="num">3.32</td><td class="num">2.41</td><td class="num">4.85</td><td class="num composite warn">3.53</td></tr>
+          <tr class="samples-row" data-for="24"><td colspan="6"><div class="samples-inner"><div class="samples-label">Sample prompts</div><ol class="sample-list"></ol></div></td></tr>
+
+          <tr class="cluster-row" data-cluster-id="26"><td class="idx">26</td><td><span class="topic-cell"><span class="chevron">▸</span>Boise State employment and HR policies</span></td><td class="num">3.30</td><td class="num">2.72</td><td class="num">4.73</td><td class="num composite warn">3.58</td></tr>
+          <tr class="samples-row" data-for="26"><td colspan="6"><div class="samples-inner"><div class="samples-label">Sample prompts</div><ol class="sample-list"></ol></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout" style="border-left-color:var(--bad);">
+      <div class="callout-label" style="color:var(--bad);">The pattern</div>
+      <h4>Right tasks, wrong answers.</h4>
+      <p>Four of the bottom five clusters share a structural signature: <strong>high appropriateness, low correctness and completeness.</strong> Users are asking exactly the kinds of questions a university chatbot should handle — HR policies, academic resources, employment procedures — but the responses fall short because the chatbot has no grounded access to institutional source material. This separates <em>capability</em> concerns (can it answer?) from <em>policy</em> concerns (should it answer?) and points directly at the fix: targeted retrieval over university knowledge bases.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINDINGS ===== -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div class="section-num">V.</div>
+      <div>
+        <h2 class="section-title">What the data <em>told us.</em></h2>
+        <p class="section-sub">Four patterns that surfaced only because we looked at everything.</p>
+      </div>
+    </div>
+
+    <div class="findings">
+      <div class="finding">
+        <div class="finding-num">Finding i.</div>
+        <h4>The bottom clusters all fail for the same reason — no institutional grounding.</h4>
+        <p>Four of the five lowest-scoring topics — HR policies, academic resources, employment procedures, technical troubleshooting — score high on appropriateness but low on correctness and completeness. Users are asking exactly the right questions; the chatbot just doesn&rsquo;t have access to the source material. This points directly at the fix: targeted retrieval over university knowledge bases, not a different model.</p>
+      </div>
+      <div class="finding">
+        <div class="finding-num">Finding ii.</div>
+        <h4>Appropriateness is the strongest signal — and it separates two different problems.</h4>
+        <p>At 4.67/5, appropriateness cleanly answers the <em>policy</em> question: is this a reasonable use of a university chatbot? The answer is overwhelmingly yes. Correctness (3.92) and completeness (3.49) answer the <em>capability</em> question: can the chatbot actually deliver? That answer varies by topic. Separating the two means governance teams and engineering teams each get a metric they can act on independently.</p>
+      </div>
+      <div class="finding">
+        <div class="finding-num">Finding iii.</div>
+        <h4>It&rsquo;s not just a chatbot — 12% of conversations include uploaded files.</h4>
+        <p>Syllabi, spreadsheets, reading assignments, journal drafts. Combined with the 18% of conversations running against custom instructor personas, nearly a third of platform usage goes beyond simple Q&amp;A. Users have turned boisestate.ai into a document-processing and teaching tool.</p>
+      </div>
+      <div class="finding">
+        <div class="finding-num">Finding iv.</div>
+        <h4>Most conversations are short. Some are remarkably long.</h4>
+        <p>The median conversation is 4 messages. The 95th percentile hits 39, and the 99th reaches 90. A small population of power users treats a single conversation as an extended workspace — drafting, revising, iterating across dozens of turns. Two very different usage patterns on the same platform.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CLOSING ===== -->
+<section>
+  <div class="container">
+    <p class="closing" style="margin-top:0;border-top:none;padding-top:0;">
+      <strong>What comes next.</strong> The same pipeline that produced this report becomes a monitoring surface — rolling-window drift alerts, targeted RAG over institutional documents for the weak clusters, and continuous routing of low-appropriateness conversations to review. We built this once; any institution can run the same pattern on its own traffic.
+    </p>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-title">Query Insights</div>
+        <div class="footer-sub">An analysis of a year of conversation on boisestate.ai — topic discovery, quality evaluation, and method notes.</div>
+      </div>
+      <div class="footer-col">
+        <h5>Models</h5>
+        <p>Claude Haiku 4.5 <em>(judge)</em><br>Titan V2 <em>(embeddings)</em><br>Amazon Bedrock</p>
+      </div>
+      <div class="footer-col">
+        <h5>Method</h5>
+        <p>UMAP dimensionality reduction<br>HDBSCAN density clustering<br>LLM-as-judge scoring</p>
+      </div>
+    </div>
+    <div class="colophon">Set in Fraunces &amp; Inter. Composed 2026 · Boise State University.</div>
+  </div>
+</footer>
+
+<script>
+(function() {
+  const canvas = document.getElementById('umap-canvas');
+  const ctx = canvas.getContext('2d');
+  const viewer = document.getElementById('umap-viewer');
+  const img = new Image();
+
+  let scale = 1;
+  let offsetX = 0;
+  let offsetY = 0;
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let lastOffsetX = 0;
+  let lastOffsetY = 0;
+
+  function resize() {
+    const rect = viewer.getBoundingClientRect();
+    canvas.width = rect.width * window.devicePixelRatio;
+    canvas.height = rect.height * window.devicePixelRatio;
+    ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    const w = canvas.width / window.devicePixelRatio;
+    const h = canvas.height / window.devicePixelRatio;
+    ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+    const imgW = img.naturalWidth;
+    const imgH = img.naturalHeight;
+    if (imgW && imgH) {
+      const fitScale = Math.min(w / imgW, h / imgH);
+      const drawW = imgW * fitScale;
+      const drawH = imgH * fitScale;
+      const drawX = (w / scale - drawW) / 2;
+      const drawY = (h / scale - drawH) / 2;
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    }
+    ctx.restore();
+  }
+
+  img.onload = function() { resize(); };
+  img.src = 'figures/umap_scatter.png';
+
+  window.addEventListener('resize', resize);
+
+  viewer.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    const rect = viewer.getBoundingClientRect();
+    const mouseX = e.clientX - rect.left;
+    const mouseY = e.clientY - rect.top;
+    const factor = e.deltaY < 0 ? 1.15 : 0.87;
+    offsetX = mouseX - (mouseX - offsetX) * factor;
+    offsetY = mouseY - (mouseY - offsetY) * factor;
+    scale *= factor;
+    scale = Math.max(0.3, Math.min(scale, 20));
+    draw();
+  }, { passive: false });
+
+  viewer.addEventListener('mousedown', function(e) {
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    lastOffsetX = offsetX;
+    lastOffsetY = offsetY;
+    viewer.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', function(e) {
+    if (!dragging) return;
+    offsetX = lastOffsetX + (e.clientX - dragStartX);
+    offsetY = lastOffsetY + (e.clientY - dragStartY);
+    draw();
+  });
+
+  window.addEventListener('mouseup', function() {
+    dragging = false;
+    viewer.style.cursor = 'grab';
+  });
+
+  let lastTouchDist = 0;
+  viewer.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 1) {
+      dragging = true;
+      dragStartX = e.touches[0].clientX;
+      dragStartY = e.touches[0].clientY;
+      lastOffsetX = offsetX;
+      lastOffsetY = offsetY;
+    } else if (e.touches.length === 2) {
+      lastTouchDist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+    }
+  });
+
+  viewer.addEventListener('touchmove', function(e) {
+    e.preventDefault();
+    if (e.touches.length === 1 && dragging) {
+      offsetX = lastOffsetX + (e.touches[0].clientX - dragStartX);
+      offsetY = lastOffsetY + (e.touches[0].clientY - dragStartY);
+      draw();
+    } else if (e.touches.length === 2) {
+      const dist = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      const factor = dist / lastTouchDist;
+      scale *= factor;
+      scale = Math.max(0.3, Math.min(scale, 20));
+      lastTouchDist = dist;
+      draw();
+    }
+  }, { passive: false });
+
+  viewer.addEventListener('touchend', function() {
+    dragging = false;
+  });
+
+  window.umapZoom = function(factor) {
+    const w = canvas.width / window.devicePixelRatio;
+    const h = canvas.height / window.devicePixelRatio;
+    const cx = w / 2;
+    const cy = h / 2;
+    offsetX = cx - (cx - offsetX) * factor;
+    offsetY = cy - (cy - offsetY) * factor;
+    scale *= factor;
+    scale = Math.max(0.3, Math.min(scale, 20));
+    draw();
+  };
+
+  window.umapReset = function() {
+    scale = 1;
+    offsetX = 0;
+    offsetY = 0;
+    draw();
+  };
+})();
+</script>
+
+<script>
+(function initClusterSamples() {
+  const SAMPLES = [{"cluster_id":9,"examples":["Act as one employee from a [trucking company]\nCreate a personal with\n\n    Name\n    Job role\n    Years of service (1)\n    Team or departmental context\n    One clear, realistic motivational challenge they currently face [burn out]","\"Lego Toy brick company\" Positive Emotion: Encourage positive thinking & mental health — create a mobile app for working individuals seeking a break from the stress of the day and wanting to find a mental balance with a rewarding experience that uses their creativity…","you are this person and you will respond to my prompts: \n\nName: [NAME]\nJob Role: Property Manager\nYears of Service: 5 years\nTeam/Department: Property Management Services \nCurrent Motivational Challenge: [NAME] is feeling burned out from juggling multiple properties while dealing with increasingly difficult tenants…","Act as one employee from a electrician. Stay in character.\n\nCreate an \"Employee Snapshot\" with:\n- Name\n- Job role\n- Years of service\n- Team/department context\n- One clear, realistic motivation challenge they currently face (describe it in your own words)"]},{"cluster_id":37,"examples":["My words are not making sense this morning. Would you review and revise the following? \n\nThank you [NAME] for allowing me to shadow you during this past cycle to learn more about CAS reviews and the process with tools you use. I learned that it is not always as straight forward as we would like…","can you make this sound more professional: \"I hope you had a great start to your first week today! I realize there's a ton of information we've shared with you so far, and much more to come, but I wanted to share one more thing today…\"","write an email to department chairs at Boise State University to encourage meeting with their department faculty to help them design smaller or remote community engagement activities, that are easier for faculty and students to manage…","Draft a template email response for inquiries about Credit for Prior Learning at Boise State University. Tone should be professional and friendly, no longer than 80 words; include links."]},{"cluster_id":30,"examples":["In my research methods of health course we are creating a pilot survey to conduct research. I need to take another student's survey draft and answer a list of feedback questions. If I provide both of these can you answer the questions based on the survey?","1. Summary of Topic\n\nOne topic that I am considering for the pilot survey project is caffeine consumption and academic habits among undergraduate students. I would like to explore how caffeine use influences students' study routines, productivity and awareness of health effects…","I would like you to review a document based on these criteria: Feedback on general topic — Is the statement of the general research topic clear? Is the general topic feasible for a study consisting of a survey of other HLTH 382 students?…","You are a research and innovation specialist at a university. You focus on OER. You are planning a pilot for a new tool called Sylla that will search through OER repositories quickly with an AI text layer. How would you plan out a pilot for the tool?"]},{"cluster_id":8,"examples":["Goal: Help an undergraduate-level student who is training to be a social worker practice basic communication and interviewing skills during a first client meeting role play.\n\nDetails: In this role-play, you will act as the client, while the student will act as the social worker and ask you questions…","I am a BSW social work student and am required by my professor to conduct a role play with a new client. This role play is based on the case example below.\n\nPlease engage with me as the client and provide me with feedback based on the goal of this first interview…","I would like to practice for a nursing interview. Please role-play as the nurse manager interviewing me for a Nurse residency at a regional medical center…","You are an instructional design consultant helping a faculty member develop effective courses. Focus on evidence-based pedagogical practices, clear learning objectives, authentic assessments, and inclusive teaching strategies…"]},{"cluster_id":38,"examples":["I took a sabbatical leave for the [DATE] semester. This document reports on my sabbatical activities and outcomes. Provide a 300-word conclusion statement that focuses on outcomes and concludes with post-sabbatical activities that result from the sabbatical work.","shorten the following description to four sentences. To introduce the students to the capabilities and limitations of law enforcement personnel in investigating crimes; to illustrate the proper need for processing crime scenes and evidence for the integrity of the criminal case…","Now adapt this course description so that it is more inclusive of NGOs that have small teams or teams primarily composed of volunteers that come and go. Keep the same tone and don't make it too much longer…","I need alternative text for this figure I created for accessibility in a journal."]},{"cluster_id":13,"examples":["I would like to double check my work on an assignment. Match the term to its definition. Choose the definition that is the best fit for the word. (Make sure to look through the required textbook reading and the presentation(s).) Prompt 1: Primary data…","# Reading Comprehension Quiz: \"Is Google Making Us Stupid?\" by [NAME]\n\nWelcome to this challenging quiz. This quiz consists of 10 questions worth 10 points each, for a total of 100 points. Read each question carefully and select the best answer based on the text…","Create a quiz to challenge the PQT","Create a highly difficult quiz for the PQT"]},{"cluster_id":20,"examples":["How efficiently are we running our manufacturing and distribution operations? Where are the biggest opportunities for cost savings?","Can you walk me through what's keeping you up at night from a financial perspective?","I need to understand the current state of our brand portfolio. Which brands are healthy, which are struggling, and what's driving those differences?","Questions for the CFO ([NAME]) — Profitability driver check: Over the last few years, revenue has been roughly flat around $11–12 billion, but net income margin has fallen from low double-digits to around 1% and then negative. What are the top two or three drivers of this profit collapse?"]},{"cluster_id":28,"examples":["In 150 words or fewer, summarize the case in terms a non-lawyer can understand","Consider the financial data in the following Excel files. Calculate ROIC for each year.","Why aren't folders that I created showing up in Google Drive online?","I have my Oracle Analytics Cloud Google Drive connection set up. I built a dashboard using a sheet from my drive. Now when I open the dashboard and try to go into edit mode, none of the items in the source are coming through…"]},{"cluster_id":24,"examples":["can you look for resources — could be chapters, articles, books — on anti-racism for social work","I'm writing a paper about instructor immediacy. Can you find recent research papers from the last 3 years that discuss instructor immediacy in online courses?","can you find peer reviewed articles published between [DATE] about the impact of telework on single mothers","Based on the articles in the Boise State library, help me find a good peer reviewed article written within the last 5 years that fits Topic: Dual Processing"]},{"cluster_id":26,"examples":["What transfer student content on [URL] might conflict with other content on the website?","Hello, if we were to add a webpage on the Boise State Transportation area with information about riding, parking, and charging electric mobility devices like bikes and scooters, what should it contain?","Where can I go in Boise State reporting to pull drop rates for specific courses?","I want to sign up for an internship"]}];
+
+  const byId = Object.fromEntries(SAMPLES.map((d) => [d.cluster_id, d]));
+
+  const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+  );
+
+  const clip = (s, max = 260) => {
+    const flat = s.trim().replace(/\s+/g, ' ');
+    return flat.length > max ? flat.slice(0, max - 1).trimEnd() + '\u2026' : flat;
+  };
+
+  document.querySelectorAll('tr.cluster-row').forEach((row) => {
+    const id = parseInt(row.dataset.clusterId, 10);
+    const samplesRow = row.nextElementSibling;
+    if (!samplesRow || !samplesRow.classList.contains('samples-row')) return;
+
+    const list = samplesRow.querySelector('.sample-list');
+    const entry = byId[id];
+    if (!entry || !entry.examples || entry.examples.length === 0) {
+      list.outerHTML = '<p class="samples-empty">No sample prompts available.</p>';
+    } else {
+      list.innerHTML = entry.examples
+        .slice(0, 4)
+        .map((t) => `<li>${escapeHtml(clip(t))}</li>`)
+        .join('');
+    }
+
+    row.addEventListener('click', () => {
+      row.classList.toggle('expanded');
+      samplesRow.classList.toggle('visible');
+    });
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); row.click(); }
+    });
+    row.setAttribute('tabindex', '0');
+    row.setAttribute('role', 'button');
+  });
+})();
+</script>
+
+</body>
+</html>
